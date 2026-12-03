@@ -27,6 +27,10 @@ stg_vecdef(char, Characters);
 	int (dest) = -1;		\
 	stg_vecpop((name), &(dest))
 
+#define remat(name, index, dest)		\
+	int (dest) = -1;			\
+	stg_vecremat((name), (index), &(dest))
+ 
 Test(writes_element, with_one_element)
 {
 	newnums(numbers, 256);
@@ -109,7 +113,7 @@ Test(returns_true_for_remove_last, with_one_element)
 	stg_vecfree(&numbers);
 }
 
-Test(writes_last_value_with_remove_last, with_one_element)
+Test(writes_last_value_for_remove_last, with_one_element)
 {
 	newnums(numbers, 256);
 
@@ -136,7 +140,7 @@ Test(writes_last_value_with_remove_last, with_two_elements)
 	stg_vecfree(&numbers);
 }
 
-Test(increases_capacity, with_one_element)
+Test(doubles_capacity, with_one_element)
 {
 	newnums(numbers, 0);
 
@@ -147,7 +151,7 @@ Test(increases_capacity, with_one_element)
 	stg_vecfree(&numbers);
 }
 
-Test(increases_capacity, with_two_elements)
+Test(doubles_capacity, with_two_elements)
 {
 	newnums(numbers, 0);
 
@@ -225,6 +229,26 @@ Test(shrinks_front, with_eight_elements)
 	stg_vecfree(&numbers);
 }
 
+Test(shrinks, removing_middle)
+{
+	newnums(numbers, 0);
+
+	for (int i = 0; i < 8; i++) {
+		stg_vecpush(&numbers, i);
+	}
+
+	remat(&numbers, 6, dest0);
+	remat(&numbers, 5, dest1);
+	remat(&numbers, 4, dest3);
+	remat(&numbers, 3, dest4);
+	remat(&numbers, 2, dest5);
+	remat(&numbers, 1, dest6);
+
+	cr_assert_eq(stg_vecgetcap(&numbers), 4, "Actual capacity was %ld", stg_vecgetcap(&numbers));
+
+	stg_vecfree(&numbers);
+}
+
 #undef newnums
 
 #undef getinto
@@ -232,3 +256,5 @@ Test(shrinks_front, with_eight_elements)
 #undef reminto
 
 #undef popinto
+
+#undef remat

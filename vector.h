@@ -64,10 +64,20 @@ typedef struct {
 	((vec) ? (vec)->header.capacity : -1)	
 
 #define stg_vecpop(vec, dest) (											\
-	((vec) && __stg_vecsize((vec)) > 0 ? (*(dest) = (vec)->items[(vec)->header.start_index++], 1) : 0),		\
+	((vec) && __stg_vecsize((vec)) > 0 ? (*(dest) = (vec)->items[(vec)->header.start_index++], 1) : 0),	\
 	((vec) && __stg_vecsize((vec)) < (vec)->header.capacity / 2						\
 		? (__stg_vecrelocate((vec)), __stg_vechalve((vec)), (vec)->header.capacity /= 2, 1)		\
 		: 0)												\
+)
+
+#define stg_vecremat(vec, index, dest) (												\
+	((vec) && __stg_vecsize((vec)) > index ? (*(dest) = (vec)->items[(vec)->header.start_index + index], 1) : 0),			\
+	((vec) && memmove(														\
+		(vec)->items + (vec)->header.start_index + index,									\
+		(vec)->items + (vec)->header.start_index + index + 1,									\
+		__stg_vecsize((vec)) - index + 1), 1),											\
+	((vec) && (vec)->header.end_index--, 1),												\
+	((vec) && __stg_vecsize((vec)) < (vec)->header.capacity / 2 ? (__stg_vechalve((vec)), (vec)->header.capacity /= 2, 1) : 1)	\
 )
 
 #ifdef STG_DS_IMPL
